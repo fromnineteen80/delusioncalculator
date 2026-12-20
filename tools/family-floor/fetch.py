@@ -3,7 +3,11 @@ import sys, os, re, json, csv, subprocess, zipfile, io, urllib.request
 os.makedirs('raw', exist_ok=True)
 UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36', 'Accept-Language': 'en-US,en;q=0.9'}
 def get(url, path=None):
-    data = urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=180).read()
+    try: data = urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=180).read()
+    except urllib.error.HTTPError as e:
+        # Some hosts (EIA) now refuse the browser User-Agent; retry with urllib's default
+        if e.code != 403: raise
+        data = urllib.request.urlopen(url, timeout=180).read()
     if path: open(path, 'wb').write(data)
     return data
 # The calculator's own area list (codes and names), from the page's embedded D constant
